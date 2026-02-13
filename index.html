@@ -10,7 +10,7 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            -webkit-tap-highlight-color: transparent; /* Removes blue highlight on tap */
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
@@ -24,7 +24,7 @@
             position: relative;
         }
 
-        /* Floating Hearts Animation */
+        /* Floating Hearts */
         .heart-bg {
             position: absolute;
             color: rgba(255, 183, 197, 0.6);
@@ -43,12 +43,10 @@
             border-radius: 20px;
             box-shadow: 0 10px 40px rgba(255, 77, 109, 0.2);
             text-align: center;
-            width: 90%; /* Occupies 90% of phone screen width */
-            max-width: 400px; /* Stops it getting too big on desktop */
+            width: 90%;
+            max-width: 400px;
             z-index: 10;
             position: relative;
-            max-height: 85vh; /* Prevents it being taller than screen */
-            overflow-y: auto; /* Allows scrolling inside the card */
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -57,7 +55,7 @@
         h1 {
             font-family: 'Dancing Script', cursive;
             color: #d32f2f;
-            font-size: 2rem; /* Smaller font for mobile */
+            font-size: 2rem;
             margin-bottom: 15px;
             line-height: 1.2;
         }
@@ -68,44 +66,51 @@
             margin-bottom: 20px;
         }
 
-        /* Buttons Area */
+        /* --- BUTTONS FIX --- */
         .btn-group {
             width: 100%;
-            height: 60px;
-            position: relative;
+            height: 60px; /* Keeps the space stable */
+            position: relative; 
             display: flex;
             justify-content: center;
-            align-items: center;
+            gap: 20px; /* Creates space between Yes/No initially */
             margin-top: 20px;
         }
 
         button {
-            padding: 12px 30px;
+            /* Fixed sizes prevent shape shifting */
+            min-width: 100px; 
+            height: 50px;
+            padding: 0 20px;
+            
             font-size: 1rem;
             border: none;
             border-radius: 50px;
             cursor: pointer;
             font-family: 'Poppins', sans-serif;
             font-weight: 600;
-            transition: transform 0.2s;
             outline: none;
+            
+            /* THIS FIXES THE ANIMATION: */
+            transition: all 0.4s ease-out; 
+            
+            /* Prevents text from wrapping/squishing */
+            white-space: nowrap; 
         }
 
         .btn-yes {
             background-color: #ff4d6d;
             color: white;
             box-shadow: 0 4px 15px rgba(255, 77, 109, 0.4);
-            z-index: 2; /* Ensures Yes is always clickable */
+            z-index: 10;
         }
         
-        .btn-yes:active { transform: scale(0.95); }
-
         .btn-no {
             background-color: #e0e0e0;
             color: #333;
-            position: absolute; 
-            /* Positioned relative to btn-group initially */
-            right: 20px; 
+            /* We start it relatively positioned so it sits next to Yes */
+            position: relative; 
+            z-index: 100; /* Ensures it stays on top */
         }
 
         /* Gift Animation */
@@ -114,7 +119,7 @@
             cursor: pointer;
             animation: bounce 2s infinite;
             margin: 15px 0;
-            -webkit-user-select: none; /* Prevents highlighting on tap */
+            -webkit-user-select: none;
         }
 
         @keyframes bounce {
@@ -123,12 +128,11 @@
             60% {transform: translateY(-10px);}
         }
 
-        /* Final Content Styling */
         .hidden { display: none !important; }
         
         .lilies-img {
             width: 100%;
-            height: 200px; /* Fixed height for mobile consistency */
+            height: 220px;
             object-fit: cover;
             border-radius: 15px;
             margin-bottom: 15px;
@@ -158,13 +162,6 @@
             color: #d32f2f;
             margin-top: 15px;
         }
-        
-        /* Mobile specific adjustments */
-        @media (max-width: 400px) {
-            h1 { font-size: 1.8rem; }
-            .btn-yes { padding: 10px 25px; }
-        }
-
     </style>
 </head>
 <body>
@@ -183,7 +180,6 @@
             
             <div class="btn-group">
                 <button class="btn-yes" onclick="showGift()">YES!</button>
-                
                 <button class="btn-no" id="noBtn" onclick="moveButton()" ontouchstart="moveButton()">NO</button>
             </div>
         </div>
@@ -197,7 +193,6 @@
 
         <div id="step3" class="hidden" style="width: 100%;">
             <img src="lilies.jpg" alt="Lilies" class="lilies-img" onerror="this.src='https://images.unsplash.com/photo-1526047932273-341f2a7631f9?q=80&w=800&auto=format&fit=crop'">
-            
             <div class="final-msg">"Put your hand in mine..."</div>
             
             <div class="quote-container">
@@ -207,11 +202,9 @@
 
             <p style="margin-top: 20px; font-weight: bold; color: #ff4d6d; font-size: 0.9rem;">See you on the 14th? 🌹</p>
         </div>
-
     </div>
 
     <script>
-        // --- Create Background Hearts ---
         function createHearts() {
             const container = document.getElementById('hearts-container');
             for (let i = 0; i < 25; i++) {
@@ -226,27 +219,24 @@
         }
         createHearts();
 
-        // --- Move 'NO' button (Mobile Optimized) ---
+        // --- NEW MOVE LOGIC ---
         const noBtn = document.getElementById('noBtn');
-        let moved = false;
-
+        
         function moveButton() {
-            // Screen dimensions
-            const maxX = window.innerWidth - noBtn.offsetWidth - 20;
-            const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+            // Get screen size
+            const maxWidth = window.innerWidth - noBtn.offsetWidth - 20;
+            const maxHeight = window.innerHeight - noBtn.offsetHeight - 20;
 
-            const x = Math.random() * maxX;
-            const y = Math.random() * maxY;
+            // Generate random position
+            const randomX = Math.random() * maxWidth;
+            const randomY = Math.random() * maxHeight;
 
-            noBtn.style.position = 'fixed';
-            noBtn.style.left = `${x}px`;
-            noBtn.style.top = `${y}px`;
-            
-            // Add a high z-index so it doesn't get stuck behind things
-            noBtn.style.zIndex = "100"; 
+            // Apply new position using fixed positioning
+            noBtn.style.position = "fixed"; 
+            noBtn.style.left = randomX + "px";
+            noBtn.style.top = randomY + "px";
         }
 
-        // --- Step Logic ---
         function showGift() {
             document.getElementById('step1').classList.add('hidden');
             document.getElementById('step2').classList.remove('hidden');
@@ -255,13 +245,9 @@
         function openGift() {
             document.getElementById('step2').classList.add('hidden');
             document.getElementById('step3').classList.remove('hidden');
-            
-            // Play Music
             const audio = document.getElementById('bgMusic');
             audio.volume = 0.6;
-            audio.play().catch(error => {
-                console.log("Audio play failed: " + error);
-            });
+            audio.play().catch(e => console.log("Audio error: ", e));
         }
     </script>
 </body>
